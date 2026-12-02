@@ -1,110 +1,94 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documents & E-Sign — Prepare, Send, Sign</title>
+<title>Agreement — Ready to Sign</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#f6f4f0;color:#1c1917}
-header{background:#fff;border-bottom:1px solid #e7e0d8;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{font-size:19px;margin:0}.sub{color:#78716c;font-size:13px}
-button{cursor:pointer;border:1px solid #d6d0c8;background:#fff;border-radius:8px;padding:8px 14px;font-size:14px}
-button.primary{background:#ea580c;color:#fff;border-color:#ea580c;font-weight:600}
-button.dark{background:#1c1917;color:#fff;border-color:#1c1917}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.card{background:#fff;border:1px solid #e7e0d8;border-radius:12px;padding:16px;margin-bottom:14px}
-.docrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #f0ebe4}.docrow:last-child{border:0}
-.badge{font-size:12px;padding:3px 9px;border-radius:99px;background:#f5f0ea}.badge.Signed{background:#dcfce7}.badge.Sent{background:#dbeafe}.badge.Partially{background:#fef9c3}.badge.Changes{background:#fee2e2}
-input,select,textarea{width:100%;padding:9px;border:1px solid #d6d0c8;border-radius:8px;font-size:14px;margin:4px 0 10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.a4{background:#fff;width:100%;max-width:794px;min-height:900px;margin:0 auto;border:1px solid #ddd6cc;border-radius:4px;padding:48px;position:relative;box-shadow:0 4px 24px rgba(0,0,0,.06)}
-.el{position:relative;margin:0 0 14px;padding:6px;border:1px dashed transparent;border-radius:6px}.el:hover{border-color:#fdba74}
-.el .del{position:absolute;right:2px;top:2px;font-size:11px;padding:2px 7px;display:none}.el:hover .del{display:block}
-[contenteditable]{outline:none;white-space:pre-wrap}
-.divider{border-top:2px solid #1c1917}
-.sigfield{border:2px dashed #ea580c;background:#fff7ed;border-radius:8px;padding:14px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f4f0;color:#1c1917}
+.top{background:#1c1917;color:#fff;padding:14px 20px;text-align:center}.top b{font-size:17px}.top div{font-size:13px;opacity:.75;margin-top:3px}
+main{max-width:820px;margin:0 auto;padding:18px}
+.a4{background:#fff;border:1px solid #ddd6cc;border-radius:6px;padding:44px 40px;box-shadow:0 4px 24px rgba(0,0,0,.06);line-height:1.65}
+@media(max-width:640px){.a4{padding:28px 20px}}
+h1.doc{font-size:23px;text-align:center;margin:0 0 4px}.no{text-align:center;color:#78716c;font-size:13px;margin-bottom:22px}
+h3{margin:20px 0 4px;font-size:15px}p{margin:4px 0;font-size:14.5px}
+input.inline{border:0;border-bottom:1.5px solid #a8a29e;font-size:14.5px;padding:2px 4px;min-width:170px;background:#fffef5;outline:none}
+.siggrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}@media(max-width:640px){.siggrid{grid-template-columns:1fr}}
+.sigfield{border:2px dashed #ea580c;background:#fff7ed;border-radius:10px;padding:16px;cursor:pointer;min-height:110px}
 .sigfield.done{border-style:solid;border-color:#16a34a;background:#f0fdf4;cursor:default}
 .sigimg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:30px}
-.datefield{border:1.5px dashed #a8a29e;border-radius:8px;padding:10px;background:#fafaf9}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #e7e0d8;padding:7px;font-size:14px}
+button{cursor:pointer;border:1px solid #d6d0c8;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px}
+button.primary{background:#ea580c;color:#fff;border-color:#ea580c;font-weight:600}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modalbox{background:#fff;border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
-canvas#pad{border:1px solid #d6d0c8;border-radius:8px;width:100%;height:180px;touch-action:none;background:#fff}
+.modalbox input{width:100%;padding:9px;border:1px solid #d6d0c8;border-radius:8px;font-size:14px;margin:4px 0 10px}
+canvas#pad{border:1px solid #d6d0c8;border-radius:8px;width:100%;height:180px;touch-action:none}
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#1c1917;color:#fff}
 .hash{font-family:monospace;font-size:11px;word-break:break-all;background:#fafaf9;padding:10px;border-radius:8px}
-.audit{font-size:13px;color:#44403c}.hidden{display:none}small{color:#78716c}
-@media print{header,.toolbar,.noprint{display:none}.a4{box-shadow:none;border:0}}
+.card{background:#fff;border:1px solid #e7e0d8;border-radius:12px;padding:16px;margin-top:14px}
+.hidden{display:none}small{color:#78716c}.sealed{text-align:center;background:#dcfce7;border-radius:10px;padding:12px;font-weight:600;margin-top:16px}
+@media print{.top,.actions,.noprint{display:none}body{background:#fff}.a4{box-shadow:none;border:0}}
 </style></head><body>
-<header><div><h1>📄 Documents &amp; E-Sign</h1><div class="sub">Prepare document → add signature fields → send → client signs → sealed copy. Clienter flow, our own code.</div></div>
-<button class="primary" onclick="newDoc()">+ New Document</button></header>
+<div class="top"><b>MindCurator Studio</b><div>Service Agreement — ready to sign. No account, no app, nothing to print or scan.</div></div>
 <main>
-<div id="listView"></div>
-<div id="editView" class="hidden"></div>
-<div id="signView" class="hidden"></div>
+<div class="a4" id="doc">
+<h1 class="doc">WEBSITE DESIGN &amp; DEVELOPMENT AGREEMENT</h1>
+<div class="no">Agreement No. CON-001 · Date: <span id="today"></span></div>
+<p>This agreement is made between <b>MindCurator Studio</b>, Hyderabad ("Provider") and the Client:</p>
+<p>Client Name: <input class="inline" id="c_name" placeholder="Client full name"> &nbsp; Business: <input class="inline" id="c_biz" placeholder="Business name"></p>
+<p>Email: <input class="inline" id="c_email" placeholder="client@email.com"> &nbsp; Phone / WhatsApp: <input class="inline" id="c_phone" placeholder="+91"></p>
+
+<h3>1. Services</h3><p>The Provider will design and develop a website for the Client's business as per the scope, pages and features agreed in the quotation shared with the Client.</p>
+<h3>2. Payment</h3><p>50% advance before work begins, and the balance 50% on completion, before the website is transferred / made live on the Client's domain. Prices are as per the agreed quotation.</p>
+<h3>3. Timeline</h3><p>Work begins after the advance payment and after the Client provides the required content (text, photos, logo). Delivery timeline is as agreed in the quotation, subject to timely content and feedback from the Client.</p>
+<h3>4. Revisions</h3><p>Two rounds of revisions are included in the agreed price. Additional revisions or new features beyond the agreed scope will be quoted separately.</p>
+<h3>5. Content &amp; Ownership</h3><p>The Client confirms they have the right to use all text, photos and material they provide. On full payment, the completed website is transferred to the Client. The Provider may show the work in its portfolio.</p>
+<h3>6. Support</h3><p>Free defect-fix support for 7 days after delivery for issues in the delivered work. Changes and new work after that are quoted separately.</p>
+<h3>7. Cancellation</h3><p>If the Client cancels after work has begun, the advance covers the work completed up to that point and is not refundable.</p>
+
+<div class="siggrid">
+<div><div class="sigfield" id="sigYou" onclick="signField('You')"><b>Provider Signature</b><br><span class="sigarea"><small>Tap to sign — MindCurator Studio</small></span></div><small>Date: <span id="dateYou">auto-fills on signing</span></small></div>
+<div><div class="sigfield" id="sigClient" onclick="signField('Client')"><b>Client Signature</b><br><span class="sigarea"><small>Tap to sign — type or draw your signature</small></span></div><small>Date: <span id="dateClient">auto-fills on signing</span></small></div>
+</div>
+<div id="sealed" class="hidden"></div>
+</div>
+
+<div class="actions noprint">
+<button class="primary" onclick="signField('Client')">✍️ Sign as Client</button>
+<button onclick="signField('You')">Sign as Provider</button>
+<button onclick="window.print()">Download / Print Signed Copy</button>
+<button onclick="resetAll()">New Agreement</button>
+</div>
+<div id="proof" class="card hidden"></div>
+<p style="text-align:center"><small>How signing works: tap a signature box → type your name (signature font) or draw it → done. When both parties sign, this document is sealed with a SHA-256 hash and an audit trail (name, email, time, device), the same way Clienter does it. Electronic signatures are recognised under India's IT Act 2000, Section 3A.</small></p>
 </main>
 <div id="modal" class="hidden"></div>
 <script>
-const KEY='mc_docs_esign_v1'; let docs=JSON.parse(localStorage.getItem(KEY)||'null');
-if(!docs){docs=[{id:'d1',num:'CON-001',type:'Contract',title:'Website Development Agreement',client:'Café Aroma',project:'Website Redesign',email:'client@example.com',status:'Draft',
-els:[{k:'text',t:'WEBSITE DEVELOPMENT AGREEMENT',h:1},{k:'text',t:'This agreement is between MindCurator Studio ("Provider") and the Client named below, for the design and development of a website as described in the agreed scope of work.'},{k:'text',t:'1. Scope — The Provider will design and build the website pages listed in the quotation.\n2. Payment — 50% advance, 50% on delivery.\n3. Revisions — Two revision rounds are included.\n4. Timeline — Delivery as per the agreed project schedule.'},{k:'sig',party:'You',sig:null},{k:'date',party:'You',val:''},{k:'sig',party:'Client',sig:null},{k:'date',party:'Client',val:''}],audit:[],hash:''}];save()}
-function save(){localStorage.setItem(KEY,JSON.stringify(docs))}
+const KEY='mc_signdoc_v1';let S=JSON.parse(localStorage.getItem(KEY)||'{"sigs":{},"audit":[]}');
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+['c_name','c_biz','c_email','c_phone'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('mc_'+id)||'';el.oninput=()=>localStorage.setItem('mc_'+id,el.value)});
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-let cur=null;
-function badge(s){return `<span class="badge ${s.split(' ')[0]}">${s}</span>`}
-function renderList(){document.getElementById('signView').classList.add('hidden');document.getElementById('editView').classList.add('hidden');const v=document.getElementById('listView');v.classList.remove('hidden');
-v.innerHTML=`<div class="card"><b>Your documents</b> <small>— signed copies are filed against the client automatically.</small>${docs.map(d=>`<div class="docrow"><div><b>${esc(d.num)} · ${esc(d.title)}</b><br><small>${d.type} · Client: ${esc(d.client)}${d.project?' · Project: '+esc(d.project):''}</small></div><div style="display:flex;gap:8px;align-items:center">${badge(d.status)}<button onclick="openDoc('${d.id}')">Open</button><button onclick="openSign('${d.id}')">Share / Sign</button></div></div>`).join('')||'<p>No documents yet.</p>'}</div>
-<div class="card"><b>How it works (Clienter flow)</b><ol style="line-height:1.9;margin:8px 0"><li>Prepare the document on the A4 canvas — text, table, divider.</li><li>Add Signature Fields, assign each to <b>You</b> or <b>Client</b>, add auto-fill Date fields.</li><li>Share / Send for Signature — client opens the link, no account or app needed.</li><li>Client signs by <b>typing</b> (signature font) or <b>drawing</b> (mouse / finger), or clicks <b>Request Changes</b>.</li><li>When everyone signs, the document is sealed with a <b>SHA-256 hash</b> + audit trail and filed against the client.</li></ol></div>`}
-function newDoc(){const n=docs.length+1;const d={id:'d'+Date.now(),num:'DOC-'+String(n).padStart(3,'0'),type:'Contract',title:'Untitled Document',client:'',project:'',email:'',status:'Draft',els:[{k:'text',t:'Document title',h:1},{k:'text',t:'Write or paste your content here.'}],audit:[],hash:''};docs.unshift(d);save();openDoc(d.id)}
-function openDoc(id){cur=docs.find(d=>d.id===id);const v=document.getElementById('editView');document.getElementById('listView').classList.add('hidden');document.getElementById('signView').classList.add('hidden');v.classList.remove('hidden');
-v.innerHTML=`<div class="noprint" style="margin-bottom:12px"><button onclick="renderList()">← All documents</button> ${badge(cur.status)} ${cur.hash?'<span class="badge Signed">🔒 Sealed</span>':''}</div>
-<div class="card noprint"><div class="grid"><div><label>Document type</label><select id="f_type" onchange="upd('type',this.value)"><option ${cur.type=='Quotation'?'selected':''}>Quotation</option><option ${cur.type=='Contract'?'selected':''}>Contract</option><option ${cur.type=='Invoice'?'selected':''}>Invoice</option><option ${cur.type=='Free-form'?'selected':''}>Free-form</option></select></div>
-<div><label>Number</label><input value="${esc(cur.num)}" onchange="upd('num',this.value)"></div>
-<div><label>Title</label><input value="${esc(cur.title)}" onchange="upd('title',this.value)"></div><div><label>Client (signed copy files against them)</label><input value="${esc(cur.client)}" onchange="upd('client',this.value)"></div>
-<div><label>Project (optional)</label><input value="${esc(cur.project)}" onchange="upd('project',this.value)"></div><div><label>Client email (signing link goes here)</label><input value="${esc(cur.email)}" onchange="upd('email',this.value)"></div></div>
-<div class="toolbar"><button onclick="addEl('text')">+ Text Block</button><button onclick="addEl('table')">+ Table / Line Items</button><button onclick="addEl('divider')">+ Divider</button><button onclick="addEl('sig')">+ Signature Field</button><button onclick="addEl('date')">+ Date Field</button>
-<button class="dark" onclick="window.print()">Preview / Print PDF</button><button class="primary" onclick="sendForSign()">Share — Send for Signature</button></div>
-<small>Canvas auto-saves as you edit. Drag a signature field by its ⠿ handle to move it up/down.</small></div>
-<div class="a4" id="a4">${cur.els.map((e,i)=>elHTML(e,i,true)).join('')}</div>
-${cur.hash?`<div class="card"><b>🔒 SHA-256 seal</b><div class="hash">${cur.hash}</div><b>Audit trail</b>${cur.audit.map(a=>`<div class="audit">• ${esc(a.event)} — ${esc(a.name)} (${esc(a.email)}) · ${a.time} · ${esc(a.device)}</div>`).join('')}</div>`:''}
-${cur.audit.length?`<div class="card"><b>Activity / audit trail</b>${cur.audit.map(a=>`<div class="audit">• ${esc(a.event)} — ${esc(a.name)} ${a.email?'('+esc(a.email)+')':''} · ${a.time} · ${esc(a.device)}</div>`).join('')}</div>`:''}`}
-function upd(k,val){cur[k]=val;if(k=='type'){cur.num=(val=='Contract'?'CON':val=='Invoice'?'INV':val=='Quotation'?'QUO':'DOC')+'-'+cur.num.split('-')[1]}save()}
-function elHTML(e,i,edit){if(e.k=='text')return `<div class="el">${edit?`<button class="del" onclick="delEl(${i})">✕</button>`:''}<div contenteditable="${edit}" oninput="cur.els[${i}].t=this.innerText;save()" style="${e.h?'font-size:22px;font-weight:700':''}">${esc(e.t)}</div></div>`;
-if(e.k=='divider')return `<div class="el">${edit?`<button class="del" onclick="delEl(${i})">✕</button>`:''}<div class="divider"></div></div>`;
-if(e.k=='table')return `<div class="el">${edit?`<button class="del" onclick="delEl(${i})">✕</button>`:''}<table><tr><th>Description</th><th>Qty</th><th>Rate</th></tr>${e.rows.map(r=>`<tr><td contenteditable="${edit}" oninput="tbl(${i},this)">${esc(r)}</td><td>1</td><td>—</td></tr>`).join('')}</table></div>`;
-if(e.k=='sig')return `<div class="el"><div class="sigfield ${e.sig?'done':''}" ${e.sig?'':`onclick="signField(${i})"`}>${edit?`<span draggable="true" title="Drag to reorder" style="cursor:grab">⠿</span> `:''}<b>${e.party=='You'?'Your Signature':'Client Signature'}</b>${edit?` <button class="del" style="display:inline;position:static" onclick="event.stopPropagation();delEl(${i})">✕</button>`:''}<br>${e.sig?(e.sig.kind=='draw'?`<img src="${e.sig.data}" style="max-height:60px">`:`<span class="sigimg">${esc(e.sig.data)}</span>`)+`<br><small>Signed digitally ✓</small>`:'<small>Click to sign — type or draw. No account, no app needed.</small>'}</div></div>`;
-if(e.k=='date')return `<div class="el"><div class="datefield"><b>Date — ${e.party}</b><br>${e.val?esc(e.val):'<small>Auto-fills when '+e.party+' signs</small>'}</div></div>`;return ''}
-function tbl(){save()}
-function addEl(k){if(k=='text')cur.els.push({k:'text',t:'New text block'});if(k=='divider')cur.els.push({k:'divider'});if(k=='table')cur.els.push({k:'table',rows:['Item one','Item two']});
-if(k=='sig'){const p=cur.els.some(e=>e.k=='sig'&&e.party=='You')?'Client':'You';cur.els.push({k:'sig',party:p,sig:null})}
-if(k=='date'){const p=cur.els.some(e=>e.k=='date'&&e.party=='You')?'Client':'You';cur.els.push({k:'date',party:p,val:''})}save();openDoc(cur.id)}
-function delEl(i){cur.els.splice(i,1);save();openDoc(cur.id)}
-function sendForSign(){if(cur.status=='Draft')cur.status='Sent';cur.audit.push({event:'Sent for signature (share link created)',name:'You',email:'',time:new Date().toLocaleString(),device:navigator.userAgent.slice(0,60)});save();openSign(cur.id)}
-function openSign(id){cur=docs.find(d=>d.id===id);const v=document.getElementById('signView');document.getElementById('listView').classList.add('hidden');document.getElementById('editView').classList.add('hidden');v.classList.remove('hidden');
-v.innerHTML=`<div style="margin-bottom:12px"><button onclick="renderList()">← Back</button> ${badge(cur.status)}</div>
-<div class="card"><b>🔗 Signing link (what the client gets)</b><div class="hash">${location.origin+location.pathname}#sign-${cur.id}</div><small>Client opens it in any browser — no Clienter-style account, no app, no printing or scanning. This page is that signing view:</small></div>
-<div class="a4">${cur.els.map((e,i)=>elHTML(e,i,false)).join('')}</div>
-<div class="card" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="dark" onclick="reqChanges()">Request Changes</button><small style="align-self:center">Request Changes = client asks for edits → status becomes "Changes Requested", you edit and re-share.</small></div>`}
-function reqChanges(){const c=prompt('What changes do you need?');if(!c)return;cur.status='Changes Requested';cur.audit.push({event:'Changes requested: '+c,name:cur.client||'Client',email:cur.email,time:new Date().toLocaleString(),device:navigator.userAgent.slice(0,60)});save();alert('Changes requested. Status updated — the sender gets a notification (in-app + email in Clienter).');openSign(cur.id)}
-let sigIdx=null,sigMode='type';
-function signField(i){sigIdx=i;sigMode='type';const e=cur.els[i];const m=document.getElementById('modal');m.classList.remove('hidden');
-m.innerHTML=`<div class="modalbox"><h3 style="margin-top:0">Sign — ${e.party=='You'?'Your Signature':'Client Signature'}</h3>
-<label>Full name</label><input id="sg_name" placeholder="Type full name"><label>Email</label><input id="sg_email" value="${e.party=='Client'?esc(cur.email):''}" placeholder="signer@email.com">
+function renderSigs(){['You','Client'].forEach(p=>{const s=S.sigs[p];const box=document.getElementById('sig'+p);if(s){box.classList.add('done');box.querySelector('.sigarea').innerHTML=(s.kind=='draw'?`<img src="${s.data}" style="max-height:56px">`:`<span class="sigimg">${esc(s.data)}</span>`)+`<br><small>${esc(s.by)} — signed digitally ✓</small>`;document.getElementById('date'+p).textContent=s.date}});
+if(S.hash){document.getElementById('sealed').className='sealed';document.getElementById('sealed').textContent='🔒 Signed by both parties — document sealed';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML=`<b>SHA-256 seal</b><div class="hash">${S.hash}</div><b>Audit trail</b>`+S.audit.map(a=>`<div><small>• ${esc(a.event)} — ${esc(a.name)} (${esc(a.email)}) · ${a.time} · ${esc(a.device)}</small></div>`).join('')}}
+let curParty=null,sigMode='type';
+function signField(p){if(S.sigs[p])return;curParty=p;sigMode='type';const m=document.getElementById('modal');m.classList.remove('hidden');
+m.innerHTML=`<div class="modalbox"><h3 style="margin-top:0">Sign — ${p=='You'?'Provider':'Client'}</h3>
+<label>Full name</label><input id="sg_name" value="${p=='Client'?esc(document.getElementById('c_name').value):'MindCurator Studio'}" placeholder="Full name">
+<label>Email</label><input id="sg_email" value="${p=='Client'?esc(document.getElementById('c_email').value):''}" placeholder="signer@email.com">
 <div class="tabs"><button id="tabType" class="on" onclick="setMode('type')">Type</button><button id="tabDraw" onclick="setMode('draw')">Draw</button></div>
-<div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:26px"><small>Rendered in a signature font — exactly Clienter's Type option.</small></div>
+<div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:26px"><small>Your name, rendered in a signature font.</small></div>
 <div id="drawBox" class="hidden"><canvas id="pad" width="460" height="180"></canvas><button onclick="clearPad()">Clear</button> <small>Draw with mouse, trackpad or finger.</small></div>
 <div style="display:flex;gap:10px;margin-top:14px"><button class="primary" onclick="doSign()">Sign Document</button><button onclick="closeModal()">Cancel</button></div></div>`;initPad()}
 function setMode(m){sigMode=m;document.getElementById('tabType').classList.toggle('on',m=='type');document.getElementById('tabDraw').classList.toggle('on',m=='draw');document.getElementById('typeBox').classList.toggle('hidden',m!='type');document.getElementById('drawBox').classList.toggle('hidden',m!='draw');if(m=='draw')initPad()}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
-let drawing=false;function initPad(){const c=document.getElementById('pad');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';const pos=ev=>{const r=c.getBoundingClientRect();const p=ev.touches?ev.touches[0]:ev;return{x:(p.clientX-r.left)*(c.width/r.width),y:(p.clientY-r.top)*(c.height/r.height)}};
-c.onmousedown=c.ontouchstart=ev=>{drawing=true;const p=pos(ev);x.beginPath();x.moveTo(p.x,p.y)};c.onmousemove=c.ontouchmove=ev=>{if(!drawing)return;const p=pos(ev);x.lineTo(p.x,p.y);x.stroke()};c.onmouseup=c.ontouchend=()=>drawing=false}
+let drawing=false;function initPad(){const c=document.getElementById('pad');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';const pos=ev=>{const r=c.getBoundingClientRect();const p=ev.touches?ev.touches[0]:ev;return{x:(p.clientX-r.left)*(c.width/r.width),y:(p.clientY-r.top)*(c.height/r.height)}};c.onmousedown=c.ontouchstart=ev=>{drawing=true;const p=pos(ev);x.beginPath();x.moveTo(p.x,p.y)};c.onmousemove=c.ontouchmove=ev=>{if(!drawing)return;const p=pos(ev);x.lineTo(p.x,p.y);x.stroke()};c.onmouseup=c.ontouchend=()=>drawing=false}
 function clearPad(){const c=document.getElementById('pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
 async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function doSign(){const name=document.getElementById('sg_name').value.trim();const email=document.getElementById('sg_email').value.trim();if(!name)return alert('Enter full name');
 let data,kind;if(sigMode=='type'){data=document.getElementById('sg_typed').value.trim()||name;kind='type'}else{data=document.getElementById('pad').toDataURL();kind='draw'}
-const e=cur.els[sigIdx];e.sig={kind,data,by:name};const today=new Date().toLocaleDateString();
-cur.els.forEach(x=>{if(x.k=='date'&&x.party==e.party&&!x.val)x.val=today});
-cur.audit.push({event:'Signed ('+kind+')',name,email,time:new Date().toLocaleString(),device:navigator.userAgent.slice(0,60)});
-const sigs=cur.els.filter(x=>x.k=='sig');cur.status=sigs.every(x=>x.sig)?'Signed':'Partially Signed';
-if(cur.status=='Signed'){cur.hash=await sha(JSON.stringify(cur.els)+cur.audit.map(a=>a.time).join())}
-save();closeModal();alert(cur.status=='Signed'?'✅ Both parties signed — document sealed with SHA-256 hash and filed against '+(cur.client||'the client')+'.':'Signed ✓ — waiting for the other party.');
-if(!document.getElementById('editView').classList.contains('hidden'))openDoc(cur.id);else openSign(cur.id)}
-if(location.hash.startsWith('#sign-')){const d=docs.find(x=>x.id==location.hash.slice(6));if(d){openSign(d.id)}else renderList()}else renderList();
+const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});S.sigs[curParty]={kind,data,by:name,date};
+S.audit.push({event:'Signed ('+kind+') as '+curParty,name,email,time:new Date().toLocaleString(),device:navigator.userAgent.slice(0,60)});
+if(S.sigs.You&&S.sigs.Client){S.hash=await sha(document.getElementById('doc').innerText+JSON.stringify(S.sigs)+S.audit.map(a=>a.time).join())}
+save();closeModal();renderSigs();alert(S.hash?'✅ Both signed — document is sealed. Tap "Download / Print Signed Copy" to save it.':'Signed ✓ — waiting for the other signature.')}
+function resetAll(){if(!confirm('Start a fresh agreement? This clears the signatures on this device.'))return;localStorage.removeItem(KEY);['c_name','c_biz','c_email','c_phone'].forEach(id=>localStorage.removeItem('mc_'+id));location.reload()}
+renderSigs();
 </script></body></html>
