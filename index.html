@@ -17,9 +17,8 @@ input.inline{border:0;border-bottom:1.5px solid #a8a29e;font-size:14.5px;padding
 button{cursor:pointer;border:1px solid #d6d0c8;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px}
 button.primary{background:#ea580c;color:#fff;border-color:#ea580c;font-weight:600}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-.modalbox{background:#fff;border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
-.modalbox input{width:100%;padding:9px;border:1px solid #d6d0c8;border-radius:8px;font-size:14px;margin:4px 0 10px}
+.modalbox{background:#fff7ed;border:2px solid #ea580c;border-radius:12px;padding:18px;margin-top:14px}
+.modalbox input{width:100%;padding:9px;border:1px solid #d6d0c8;border-radius:8px;font-size:14px;margin:4px 0 10px;background:#fff}
 canvas#pad{border:1px solid #d6d0c8;border-radius:8px;width:100%;height:180px;touch-action:none}
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:#1c1917;color:#fff}
 .hash{font-family:monospace;font-size:11px;word-break:break-all;background:#fafaf9;padding:10px;border-radius:8px}
@@ -48,6 +47,7 @@ canvas#pad{border:1px solid #d6d0c8;border-radius:8px;width:100%;height:180px;to
 <div><div class="sigfield" id="sigYou" onclick="signField('You')"><b>Provider Signature</b><br><span class="sigarea"><small>Tap to sign — MindCurator Studio</small></span></div><small>Date: <span id="dateYou">auto-fills on signing</span></small></div>
 <div><div class="sigfield" id="sigClient" onclick="signField('Client')"><b>Client Signature</b><br><span class="sigarea"><small>Tap to sign — type or draw your signature</small></span></div><small>Date: <span id="dateClient">auto-fills on signing</span></small></div>
 </div>
+<div id="signPanel" class="hidden noprint"></div>
 <div id="sealed" class="hidden"></div>
 </div>
 
@@ -60,7 +60,6 @@ canvas#pad{border:1px solid #d6d0c8;border-radius:8px;width:100%;height:180px;to
 <div id="proof" class="card hidden"></div>
 <p style="text-align:center"><small>How signing works: tap a signature box → type your name (signature font) or draw it → done. When both parties sign, this document is sealed with a SHA-256 hash and an audit trail (name, email, time, device), the same way Clienter does it. Electronic signatures are recognised under India's IT Act 2000, Section 3A.</small></p>
 </main>
-<div id="modal" class="hidden"></div>
 <script>
 const KEY='mc_signdoc_v1';let S=JSON.parse(localStorage.getItem(KEY)||'{"sigs":{},"audit":[]}');
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
@@ -70,16 +69,16 @@ function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function renderSigs(){['You','Client'].forEach(p=>{const s=S.sigs[p];const box=document.getElementById('sig'+p);if(s){box.classList.add('done');box.querySelector('.sigarea').innerHTML=(s.kind=='draw'?`<img src="${s.data}" style="max-height:56px">`:`<span class="sigimg">${esc(s.data)}</span>`)+`<br><small>${esc(s.by)} — signed digitally ✓</small>`;document.getElementById('date'+p).textContent=s.date}});
 if(S.hash){document.getElementById('sealed').className='sealed';document.getElementById('sealed').textContent='🔒 Signed by both parties — document sealed';const pr=document.getElementById('proof');pr.classList.remove('hidden');pr.innerHTML=`<b>SHA-256 seal</b><div class="hash">${S.hash}</div><b>Audit trail</b>`+S.audit.map(a=>`<div><small>• ${esc(a.event)} — ${esc(a.name)} (${esc(a.email)}) · ${a.time} · ${esc(a.device)}</small></div>`).join('')}}
 let curParty=null,sigMode='type';
-function signField(p){if(S.sigs[p])return;curParty=p;sigMode='type';const m=document.getElementById('modal');m.classList.remove('hidden');
+function signField(p){if(S.sigs[p])return;curParty=p;sigMode='type';const m=document.getElementById('signPanel');m.classList.remove('hidden');
 m.innerHTML=`<div class="modalbox"><h3 style="margin-top:0">Sign — ${p=='You'?'Provider':'Client'}</h3>
 <label>Full name</label><input id="sg_name" value="${p=='Client'?esc(document.getElementById('c_name').value):'MindCurator Studio'}" placeholder="Full name">
 <label>Email</label><input id="sg_email" value="${p=='Client'?esc(document.getElementById('c_email').value):''}" placeholder="signer@email.com">
 <div class="tabs"><button id="tabType" class="on" onclick="setMode('type')">Type</button><button id="tabDraw" onclick="setMode('draw')">Draw</button></div>
 <div id="typeBox"><input id="sg_typed" placeholder="Your name" style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:26px"><small>Your name, rendered in a signature font.</small></div>
 <div id="drawBox" class="hidden"><canvas id="pad" width="460" height="180"></canvas><button onclick="clearPad()">Clear</button> <small>Draw with mouse, trackpad or finger.</small></div>
-<div style="display:flex;gap:10px;margin-top:14px"><button class="primary" onclick="doSign()">Sign Document</button><button onclick="closeModal()">Cancel</button></div></div>`;initPad()}
+<div style="display:flex;gap:10px;margin-top:14px"><button class="primary" onclick="doSign()">Sign Document</button><button onclick="closeModal()">Cancel</button></div></div>`;initPad();m.scrollIntoView({behavior:'smooth',block:'center'})}
 function setMode(m){sigMode=m;document.getElementById('tabType').classList.toggle('on',m=='type');document.getElementById('tabDraw').classList.toggle('on',m=='draw');document.getElementById('typeBox').classList.toggle('hidden',m!='type');document.getElementById('drawBox').classList.toggle('hidden',m!='draw');if(m=='draw')initPad()}
-function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function closeModal(){document.getElementById('signPanel').classList.add('hidden')}
 let drawing=false;function initPad(){const c=document.getElementById('pad');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';const pos=ev=>{const r=c.getBoundingClientRect();const p=ev.touches?ev.touches[0]:ev;return{x:(p.clientX-r.left)*(c.width/r.width),y:(p.clientY-r.top)*(c.height/r.height)}};c.onmousedown=c.ontouchstart=ev=>{drawing=true;const p=pos(ev);x.beginPath();x.moveTo(p.x,p.y)};c.onmousemove=c.ontouchmove=ev=>{if(!drawing)return;const p=pos(ev);x.lineTo(p.x,p.y);x.stroke()};c.onmouseup=c.ontouchend=()=>drawing=false}
 function clearPad(){const c=document.getElementById('pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
 async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
